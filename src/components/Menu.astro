@@ -1,0 +1,402 @@
+---
+// Menu Database
+const menuCategories = [
+  { id: 'todos', label: 'Todo' },
+  { id: 'espresso', label: 'Barra Espresso' },
+  { id: 'filtrado', label: 'Brew Bar / Filtrados' },
+  { id: 'reposteria', label: 'Cocina & Repostería' }
+];
+
+const menuItems = [
+  // Espresso Bar
+  {
+    name: "Espresso Doble",
+    category: "espresso",
+    price: "3.50",
+    description: "Extracción doble de nuestro blend de la casa (Colombia & Etiopía). Notas de cacao, avellanas tostadas y cereza negra.",
+    tags: ["Origen Único", "Intenso"],
+    sca: "86 pts"
+  },
+  {
+    name: "Flat White",
+    category: "espresso",
+    price: "4.20",
+    description: "Doble shot de espresso corto coronado con una capa fina de leche emulsionada aterciopelada y dulce.",
+    tags: ["Popular"],
+    sca: null
+  },
+  {
+    name: "Cardamom & Rose Latte",
+    category: "espresso",
+    price: "5.50",
+    description: "Latte de especialidad infusionado con cardamomo verde machacado, pétalos de rosa orgánicos y jarabe artesanal de caña.",
+    tags: ["Firma", "Recomendado"],
+    sca: null
+  },
+  
+  // Brew Bar
+  {
+    name: "V60 Drip Brew",
+    category: "filtrado",
+    price: "4.80",
+    description: "Método de goteo manual utilizando granos de Etiopía Yirgacheffe. Cuerpo ligero, acidez brillante con notas a jazmín y durazno.",
+    tags: ["Origen Único", "Floral"],
+    sca: "88 pts"
+  },
+  {
+    name: "Aeropress Single Estate",
+    category: "filtrado",
+    price: "5.00",
+    description: "Extracción por presión con granos de Colombia Huila. Perfil equilibrado, acidez media, notas de mandarina y caramelo blando.",
+    tags: ["Origen Único", "Balanceado"],
+    sca: "87 pts"
+  },
+  {
+    name: "Nitro Cold Brew",
+    category: "filtrado",
+    price: "5.50",
+    description: "Infusión en frío durante 18 horas, servida con grifo de nitrógeno para una textura cremosa similar a una cerveza stout.",
+    tags: ["Refrescante", "Sin Azúcar"],
+    sca: null
+  },
+
+  // Reposteria y Cocina
+  {
+    name: "Basque Burnt Cheesecake",
+    category: "reposteria",
+    price: "6.50",
+    description: "Tarta de queso al estilo vasco, horneada a alta temperatura para lograr un exterior tostado caramelizado y un centro cremoso.",
+    tags: ["Sin TACC", "Firma"],
+    sca: null
+  },
+  {
+    name: "Croissant de Pistacho",
+    category: "reposteria",
+    price: "5.80",
+    description: "Croissant hojaldrado de masa madre relleno de frangipane de pistacho siciliano y cubierto con pistachos tostados picados.",
+    tags: ["Masa Madre"],
+    sca: null
+  },
+  {
+    name: "Avocado & Hummus Sourdough",
+    category: "reposteria",
+    price: "9.50",
+    description: "Tostada de pan de campo de masa madre, hummus de remolacha, palta en láminas, tomates cherry asados, semillas de sésamo y aceite de oliva.",
+    tags: ["Vegano", "Masa Madre"],
+    sca: null
+  }
+];
+---
+
+<section id="menu" class="menu-section">
+  <div class="container">
+    <!-- Header Section -->
+    <div class="menu-header">
+      <span class="menu-subtitle text-gold animate-on-scroll">EL MENÚ</span>
+      <h2 class="menu-title animate-on-scroll">Selección de <span class="font-italic text-gold">Temporada</span></h2>
+      <p class="menu-desc animate-on-scroll">
+        Cada plato y bebida es preparado al momento con ingredientes orgánicos y de comercio justo. Tostamos nuestros granos semanalmente para garantizar frescura y calidad excepcionales en taza.
+      </p>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="filter-tabs">
+      {menuCategories.map((cat, idx) => (
+        <button 
+          class={`filter-tab ${idx === 0 ? 'active' : ''}`}
+          data-category={cat.id}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="menu-items-grid" id="menuGrid">
+      {menuItems.map(item => (
+        <div class="menu-card" data-cat={item.category}>
+          <div class="menu-card-header">
+            <div class="menu-card-title-group">
+              <h3 class="menu-item-name">{item.name}</h3>
+              {item.sca && <span class="sca-score" title="SCA Cupping Score">{item.sca}</span>}
+            </div>
+            <span class="menu-item-connector"></span>
+            <span class="menu-item-price text-gold font-serif">${item.price}</span>
+          </div>
+          
+          <p class="menu-item-desc">{item.description}</p>
+          
+          <div class="menu-item-tags">
+            {item.tags.map(tag => (
+              <span class={`tag-badge ${tag === 'Firma' ? 'tag-signature' : ''}`}>{tag}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Info Bottom -->
+    <div class="menu-info-footer">
+      <p class="info-text">
+        * Si tenés alguna alergia alimentaria o requerimiento dietario especial, por favor informale a nuestro staff antes de ordenar. Contamos con opciones adaptables de leche vegetal (Avena y Almendras).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Filter Script -->
+<script>
+  const tabs = document.querySelectorAll('.filter-tab');
+  const cards = document.querySelectorAll('.menu-card');
+  const grid = document.getElementById('menuGrid');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // 1. Update active tab styling
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const selectedCategory = tab.getAttribute('data-category');
+
+      // 2. Play subtle fade-out grid transition
+      grid?.classList.add('filtering');
+
+      setTimeout(() => {
+        // 3. Filter items
+        cards.forEach(card => {
+          const itemCategory = card.getAttribute('data-cat');
+          
+          if (selectedCategory === 'todos' || itemCategory === selectedCategory) {
+            (card as HTMLElement).style.display = 'flex';
+            setTimeout(() => {
+              card.classList.remove('hidden-card');
+            }, 50);
+          } else {
+            card.classList.add('hidden-card');
+            setTimeout(() => {
+              (card as HTMLElement).style.display = 'none';
+            }, 300); // match transition
+          }
+        });
+
+        // 4. Remove filtering class
+        grid?.classList.remove('filtering');
+      }, 250);
+    });
+  });
+</script>
+
+<style>
+  .menu-section {
+    position: relative;
+    padding: var(--section-padding);
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .menu-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 4rem auto;
+  }
+
+  .menu-subtitle {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    margin-bottom: 1rem;
+  }
+
+  .menu-title {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .menu-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 4rem;
+  }
+
+  .filter-tab {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 0.6rem 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+  }
+
+  .filter-tab:hover {
+    border-color: var(--accent-gold);
+    color: var(--text-primary);
+  }
+
+  .filter-tab.active {
+    background-color: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: var(--bg-primary);
+  }
+
+  /* Menu Items Grid */
+  .menu-items-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem 4rem;
+    transition: opacity 0.25s ease;
+  }
+
+  .menu-items-grid.filtering {
+    opacity: 0.5;
+  }
+
+  /* Card */
+  .menu-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .menu-card.hidden-card {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  .menu-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .menu-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .menu-item-name {
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: var(--transition-quick);
+  }
+
+  /* Hover card interaction */
+  .menu-card:hover .menu-item-name {
+    color: var(--accent-gold);
+    transform: translateX(4px);
+  }
+
+  .sca-score {
+    font-size: 0.65rem;
+    background: var(--accent-gold-light);
+    color: var(--accent-gold);
+    border: 1px solid var(--border-color);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .menu-item-connector {
+    flex-grow: 1;
+    height: 1px;
+    background-image: linear-gradient(to right, var(--border-color) 40%, transparent 40%);
+    background-position: bottom;
+    background-size: 8px 1px;
+    background-repeat: repeat-x;
+  }
+
+  .menu-item-price {
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  .menu-item-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .menu-item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .tag-badge {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+  }
+
+  .tag-badge.tag-signature {
+    background: var(--accent-gold-light);
+    color: var(--accent-gold);
+    border-color: var(--border-color);
+  }
+
+  /* Footer disclaimer */
+  .menu-info-footer {
+    margin-top: 5rem;
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 2rem;
+  }
+
+  .info-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* Responsive styling */
+  @media (max-width: 992px) {
+    .menu-items-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .menu-card-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .menu-item-connector {
+      display: none;
+    }
+
+    .menu-item-price {
+      margin-top: 0.25rem;
+    }
+  }
+</style>

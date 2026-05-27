@@ -1,0 +1,752 @@
+---
+// Coffee Brewing Methods Data
+const methods = [
+  {
+    id: "v60",
+    name: "Hario V60",
+    ratio: "1:15 (15g Café / 225ml Agua)",
+    grind: "Medio-Fino (Sal de mesa)",
+    temp: "92°C",
+    totalTime: "150s", // 2:30 min
+    description: "Método de filtrado por goteo con forma de cono de 60°. Ofrece una taza de cuerpo ligero, limpia y extremadamente aromática.",
+    steps: [
+      { start: 0, end: 30, text: "Preinfusión (Bloom): Verté 45g de agua haciendo círculos. Vas a ver burbujas (desgasificación). Esperá hasta el segundo 30." },
+      { start: 30, end: 75, text: "Primer Vertido: Verté en círculos desde el centro hacia afuera de forma continua hasta alcanzar los 150g de agua total." },
+      { start: 75, end: 150, text: "Segundo Vertido: Verté con suavidad el resto del agua en el centro hasta llegar a los 225g. Dejá filtrar por completo." }
+    ]
+  },
+  {
+    id: "frenchpress",
+    name: "Prensa Francesa",
+    ratio: "1:12 (20g Café / 240ml Agua)",
+    grind: "Grueso (Sal marina)",
+    temp: "94°C",
+    totalTime: "240s", // 4:00 min
+    description: "Método de inmersión total clásica. Extrae los aceites naturales del grano para lograr una taza de cuerpo robusto y textura densa.",
+    steps: [
+      { start: 0, end: 60, text: "Inyección e Inmersión: Verté todo el agua caliente (240ml). Revolvé suavemente 3 veces con una cuchara de madera o plástico." },
+      { start: 60, end: 240, text: "Tiempo de Espera: Colocá la tapa con el émbolo arriba para retener el calor. Dejá reposar pacientemente hasta completar los 4 minutos." },
+      { start: 240, end: 270, text: "Prensado y Servicio: Bajá el émbolo lentamente y de forma constante. Serví inmediatamente en otra jarra para no sobre-extraer." }
+    ]
+  },
+  {
+    id: "aeropress",
+    name: "Aeropress",
+    ratio: "1:13 (16g Café / 208ml Agua)",
+    grind: "Medio (Arena fina)",
+    temp: "88°C",
+    totalTime: "100s", // 1:40 min
+    description: "Método que combina inmersión total y presión de aire. Es rápido, versátil y resulta en una taza concentrada, dulce y de baja acidez.",
+    steps: [
+      { start: 0, end: 30, text: "Turbulencia Inicial: Verté 40g de agua sobre el café molido. Revolvé vigorosamente por 10 segundos para humedecer todo." },
+      { start: 30, end: 70, text: "Llenado y Vacío: Agregá el resto del agua hasta los 208g. Colocá el émbolo en la parte superior apenas inclinado para hacer vacío." },
+      { start: 70, end: 100, text: "Prensado Constante: Retirá el émbolo brevemente, colocá el filtro en la taza y presioná de forma firme y uniforme por 30 segundos." }
+    ]
+  }
+];
+---
+
+<section id="guia" class="guide-section">
+  <div class="container">
+    <!-- Section Header -->
+    <div class="guide-header">
+      <span class="guide-subtitle text-gold animate-on-scroll">BREW BAR AT HOME</span>
+      <h2 class="guide-title animate-on-scroll">Guía del <span class="font-italic text-gold">Barista</span></h2>
+      <p class="guide-desc animate-on-scroll">
+        ¿Querés preparar café de especialidad como un profesional? Seleccioná tu método de extracción preferido abajo, prepará tus implementos y utilizá nuestro **Temporizador Interactivo** para guiar tu proceso paso a paso.
+      </p>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="guide-layout">
+      <!-- Left Column: Methods selectors and specs -->
+      <div class="guide-control-panel">
+        <div class="method-tabs">
+          {methods.map((method, idx) => (
+            <button 
+              class={`method-tab ${idx === 0 ? 'active' : ''}`}
+              data-method-id={method.id}
+            >
+              <span class="method-num font-serif">0{idx + 1}</span>
+              <span class="method-name">{method.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Dynamic Specs Container -->
+        <div class="specs-card luxury-border" id="specsCard">
+          {methods.map((method, idx) => (
+            <div 
+              class={`method-spec-content ${idx === 0 ? 'active' : ''}`}
+              id={`spec-${method.id}`}
+            >
+              <h3 class="spec-headline font-serif">{method.name}</h3>
+              <p class="spec-desc">{method.description}</p>
+              
+              <div class="spec-grid">
+                <div class="spec-item">
+                  <span class="spec-label">Proporción (Ratio)</span>
+                  <span class="spec-val text-gold">{method.ratio}</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Molienda</span>
+                  <span class="spec-val">{method.grind}</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Temperatura</span>
+                  <span class="spec-val">{method.temp}</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Tiempo Recomendado</span>
+                  <span class="spec-val text-gold">{method.totalTime === '150s' ? '2:30 min' : method.totalTime === '240s' ? '4:00 min' : '1:40 min'}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Right Column: Timer & Steps -->
+      <div class="timer-panel luxury-border">
+        <!-- Interactive Timer UI -->
+        <div class="timer-display-container">
+          <div class="timer-circle">
+            <svg class="timer-svg" viewBox="0 0 100 100">
+              <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="timer-circle-progress" id="timerProgress" cx="50" cy="50" r="45"></circle>
+            </svg>
+            <div class="timer-text-content">
+              <span class="timer-clock font-serif" id="timerClock">00:00</span>
+              <span class="timer-phase" id="timerPhase">Listo para iniciar</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="timer-btn btn-play" id="btnStartPlay" aria-label="Iniciar extracción">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="playIcon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <svg class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="pauseIcon"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            </button>
+            <button class="timer-btn btn-reset" id="btnReset" aria-label="Reiniciar temporizador">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Dynamic Steps Progress -->
+        <div class="steps-progress-container" id="stepsContainer">
+          <!-- Populated dynamically via JS to match selected method steps -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timer & Steps Logic Script -->
+<script>
+  // 1. Database of steps in JSON (mirroring Astro frontmatter for client-side use)
+  const methodsData : Record<string, { total: number; steps: { start: number; end: number; text: string }[] }> = {
+    v60: {
+      total: 150,
+      steps: [
+        { start: 0, end: 30, text: "Preinfusión (Bloom): Verté 45g de agua haciendo círculos. Esperá a que libere gases." },
+        { start: 30, end: 75, text: "Primer Vertido: Verté en círculos de forma continua hasta alcanzar los 150g totales." },
+        { start: 75, end: 150, text: "Segundo Vertido: Verté el resto del agua en el centro hasta llegar a los 225g. Dejá filtrar." }
+      ]
+    },
+    frenchpress: {
+      total: 240,
+      steps: [
+        { start: 0, end: 60, text: "Inyección e Inmersión: Verté 240ml de agua caliente. Revolvé suavemente 3 veces con cuchara." },
+        { start: 60, end: 240, text: "Tiempo de Espera: Tapá la prensa con el émbolo arriba. Dejá reposar para consolidar el sabor." },
+        { start: 240, end: 270, text: "Prensado y Servicio: Bajá el émbolo con suavidad y serví inmediatamente en taza." }
+      ]
+    },
+    aeropress: {
+      total: 100,
+      steps: [
+        { start: 0, end: 30, text: "Turbulencia Inicial: Verté 40g de agua sobre el café y revolvé vigorosamente por 10 segundos." },
+        { start: 30, end: 70, text: "Llenado y Vacío: Agregá agua hasta completar los 208g. Colocá el émbolo arriba para hacer vacío." },
+        { start: 70, end: 100, text: "Prensado Constante: Retirá el émbolo brevemente, girá y presioná de forma firme por 30 segundos." }
+      ]
+    }
+  };
+
+  // 2. Elements Selection
+  const methodTabs = document.querySelectorAll('.method-tab');
+  const specContents = document.querySelectorAll('.method-spec-content');
+  const stepsContainer = document.getElementById('stepsContainer');
+
+  const btnStartPlay = document.getElementById('btnStartPlay');
+  const btnReset = document.getElementById('btnReset');
+  const playIcon = document.getElementById('playIcon');
+  const pauseIcon = document.getElementById('pauseIcon');
+  const timerClock = document.getElementById('timerClock');
+  const timerPhase = document.getElementById('timerPhase');
+  const timerProgress = document.getElementById('timerProgress') as SVGGeometryElement | null;
+
+  // 3. State Variables
+  let currentMethodId = 'v60';
+  let isTimerRunning = false;
+  let timerInterval: any = null;
+  let secondsElapsed = 0;
+
+  // 4. Circle progress circumference calculate
+  // r = 45 -> C = 2 * PI * r = 282.743
+  const CIRCUMFERENCE = 282.743;
+  if (timerProgress) {
+    timerProgress.style.strokeDasharray = CIRCUMFERENCE.toString();
+    timerProgress.style.strokeDashoffset = CIRCUMFERENCE.toString();
+  }
+
+  // 5. Update steps layout based on method
+  const renderSteps = (methodId: string) => {
+    if (!stepsContainer) return;
+    stepsContainer.innerHTML = '';
+    
+    const methodData = methodsData[methodId];
+    methodData.steps.forEach((step, idx) => {
+      const stepEl = document.createElement('div');
+      stepEl.className = 'step-progress-item';
+      stepEl.setAttribute('data-start', step.start.toString());
+      stepEl.setAttribute('data-end', step.end.toString());
+      
+      stepEl.innerHTML = `
+        <div class="step-progress-indicator">
+          <span class="step-dot"></span>
+          <span class="step-line"></span>
+        </div>
+        <div class="step-text-content">
+          <span class="step-time font-serif">${formatTime(step.start)} - ${formatTime(step.end)}</span>
+          <p class="step-instruction">${step.text}</p>
+        </div>
+      `;
+      stepsContainer.appendChild(stepEl);
+    });
+    updateStepsHighlighting(0);
+  };
+
+  // 6. Time Formatter Helper
+  const formatTime = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // 7. Highlight the current active step based on seconds
+  const updateStepsHighlighting = (seconds: number) => {
+    const stepItems = document.querySelectorAll('.step-progress-item');
+    let phaseText = 'Listo para iniciar';
+    
+    if (seconds > 0) {
+      phaseText = 'Extrayendo...';
+    }
+
+    stepItems.forEach((item, idx) => {
+      const start = parseInt(item.getAttribute('data-start') || '0');
+      const end = parseInt(item.getAttribute('data-end') || '0');
+
+      if (seconds >= start && seconds < end) {
+        item.classList.add('active');
+        item.classList.remove('completed');
+        // Extract phase text from active step instruction prefix
+        const instr = item.querySelector('.step-instruction')?.textContent || '';
+        const titleMatch = instr.match(/^([^:]+):/);
+        if (titleMatch) phaseText = titleMatch[1];
+      } else if (seconds >= end) {
+        item.classList.add('completed');
+        item.classList.remove('active');
+      } else {
+        item.classList.remove('active', 'completed');
+      }
+    });
+
+    // Check if finished
+    const maxTime = methodsData[currentMethodId].total;
+    if (seconds >= maxTime) {
+      phaseText = '¡Disfrutá tu café!';
+      if (isTimerRunning) stopTimer();
+    }
+
+    if (timerPhase) timerPhase.textContent = phaseText;
+  };
+
+  // 8. Update SVG circular progress bar
+  const updateCircleProgress = (seconds: number) => {
+    if (!timerProgress) return;
+    const maxTime = methodsData[currentMethodId].total;
+    const ratio = Math.min(seconds / maxTime, 1);
+    const offset = CIRCUMFERENCE - (ratio * CIRCUMFERENCE);
+    timerProgress.style.strokeDashoffset = offset.toString();
+  };
+
+  // 9. Timer Actions
+  const startTimer = () => {
+    if (isTimerRunning) return;
+    isTimerRunning = true;
+    playIcon?.classList.add('hidden');
+    pauseIcon?.classList.remove('hidden');
+
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      if (timerClock) timerClock.textContent = formatTime(secondsElapsed);
+      updateCircleProgress(secondsElapsed);
+      updateStepsHighlighting(secondsElapsed);
+
+      const maxTime = methodsData[currentMethodId].total;
+      if (secondsElapsed >= maxTime) {
+        stopTimer();
+      }
+    }, 1000);
+  };
+
+  const stopTimer = () => {
+    isTimerRunning = false;
+    playIcon?.classList.remove('hidden');
+    pauseIcon?.classList.add('hidden');
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  };
+
+  const resetTimer = () => {
+    stopTimer();
+    secondsElapsed = 0;
+    if (timerClock) timerClock.textContent = '00:00';
+    updateCircleProgress(0);
+    updateStepsHighlighting(0);
+  };
+
+  // 10. Switch Brewing Method Tab
+  methodTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Don't switch if timer is running (or prompt user, here we just stop and switch)
+      if (isTimerRunning) {
+        if (!confirm('¿Querés cambiar de método? Se reiniciará el temporizador.')) {
+          return;
+        }
+      }
+
+      methodTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const methodId = tab.getAttribute('data-method-id') || 'v60';
+      currentMethodId = methodId;
+
+      // Update specs card
+      specContents.forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`spec-${methodId}`)?.classList.add('active');
+
+      // Reset timer and re-render steps
+      resetTimer();
+      renderSteps(methodId);
+    });
+  });
+
+  // Play/Pause button event
+  btnStartPlay?.addEventListener('click', () => {
+    if (isTimerRunning) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  });
+
+  // Reset button event
+  btnReset?.addEventListener('click', resetTimer);
+
+  // Initialize
+  renderSteps('v60');
+</script>
+
+<style>
+  .guide-section {
+    position: relative;
+    padding: var(--section-padding);
+    background-color: var(--bg-primary);
+  }
+
+  .guide-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 5rem auto;
+  }
+
+  .guide-subtitle {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    margin-bottom: 1rem;
+  }
+
+  .guide-title {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .guide-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* Grid Layout */
+  .guide-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  /* Method tabs sidebar */
+  .guide-control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .method-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .method-tab {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    cursor: pointer;
+    text-align: left;
+    transition: var(--transition-smooth);
+    border-radius: 4px;
+  }
+
+  .method-tab:hover {
+    border-color: var(--accent-gold-hover);
+    background-color: rgba(255, 255, 255, 0.01);
+  }
+
+  .method-tab.active {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-gold);
+    box-shadow: inset 3px 0px 0px var(--accent-gold);
+  }
+
+  .method-num {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: var(--transition-quick);
+  }
+
+  .method-tab.active .method-num {
+    color: var(--accent-gold);
+  }
+
+  .method-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    transition: var(--transition-quick);
+  }
+
+  .method-tab.active .method-name {
+    color: var(--text-primary);
+  }
+
+  /* Specs Card */
+  .specs-card {
+    padding: 2rem;
+    background-color: var(--bg-secondary);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Spec item show/hide */
+  .method-spec-content {
+    display: none;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .method-spec-content.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .spec-headline {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .spec-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .spec-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .spec-val {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Timer & Steps Panel */
+  .timer-panel {
+    background-color: var(--bg-secondary);
+    border-radius: 8px;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    min-height: 580px;
+  }
+
+  /* Circular Timer UI */
+  .timer-display-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .timer-circle {
+    width: 200px;
+    height: 200px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timer-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .timer-circle-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.03);
+    stroke-width: 4px;
+  }
+
+  .timer-circle-progress {
+    fill: none;
+    stroke: var(--accent-gold);
+    stroke-width: 4px;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear; /* Smooth linear countdown */
+  }
+
+  .timer-text-content {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .timer-clock {
+    font-size: 2.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  .timer-phase {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-gold);
+    margin-top: 0.5rem;
+    max-width: 140px;
+    font-weight: 500;
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .timer-btn {
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+  }
+
+  .btn-play {
+    width: 56px;
+    height: 56px;
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+    border: none;
+  }
+
+  .btn-play:hover {
+    transform: scale(1.08);
+    background-color: var(--accent-gold-hover);
+  }
+
+  .btn-reset {
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+  }
+
+  .btn-reset:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Step by Step List */
+  .steps-progress-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .step-progress-item {
+    display: flex;
+    gap: 1.25rem;
+    opacity: 0.35;
+    transition: var(--transition-smooth);
+  }
+
+  .step-progress-item.active {
+    opacity: 1;
+  }
+
+  .step-progress-item.completed {
+    opacity: 0.7;
+  }
+
+  .step-progress-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    transition: var(--transition-smooth);
+  }
+
+  .step-progress-item.active .step-dot {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold);
+    box-shadow: 0 0 10px var(--border-color-glow);
+  }
+
+  .step-progress-item.completed .step-dot {
+    border-color: var(--accent-gold);
+    background: transparent;
+  }
+
+  .step-line {
+    flex-grow: 1;
+    width: 1px;
+    background-color: var(--border-color);
+    margin-top: 0.5rem;
+    min-height: 40px;
+  }
+
+  .step-progress-item:last-child .step-line {
+    display: none;
+  }
+
+  .step-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .step-time {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: var(--transition-quick);
+  }
+
+  .step-progress-item.active .step-time {
+    color: var(--accent-gold);
+  }
+
+  .step-instruction {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .step-progress-item.active .step-instruction {
+    color: var(--text-primary);
+  }
+
+  /* Responsive styling */
+  @media (max-width: 992px) {
+    .guide-layout {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .timer-panel {
+      padding: 2rem 1.5rem;
+    }
+
+    .spec-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>
